@@ -1,4 +1,4 @@
-# cheapGPT
+# cheapGPT desde desktop...
 
 ![tests](https://github.com/augustorevillod/mtig_2026_b4_grupo_3/actions/workflows/tests.yml/badge.svg)
 
