@@ -53,6 +53,11 @@ class Customer:
             factor += 1
         return factor
 
+@dataclass(frozen=True)
+class Outage:
+    service: str
+    severity: str
+    days_down: int
 
 @dataclass(frozen=True)
 class Excuse:
@@ -99,6 +104,7 @@ class ExcuseService:
         if severity not in BASE_REPAIR_DAYS:
             raise ValueError(f"Gravedad invalida: {severity}")
 
+        outage = Outage(service, severity, days_down)
         self._counter += 1
         excuse = Excuse(
             number=self._counter,
@@ -109,17 +115,17 @@ class ExcuseService:
             days_down=days_down,
             reason=self._pick_reason(service, severity, days_down),
             repair_days=self._repair_days(service, severity, days_down) * customer.patience_factor(),
-            compensation=customer.compensation(),
+            compensation=self._compensation(customer),
         )
         self._history.append(excuse)
         return excuse
 
-    def _pick_reason(self, service: str, severity: str, days_down: int) -> str:
-        reasons = REASONS[severity]
-        return reasons[(days_down + len(service)) % len(reasons)]
+    def _pick_reason(self, outage: Outage) -> str:
+        reasons = REASONS[outage.severity]
+        return reasons[(outage.days_down + len(outage.service)) % len(reasons)]
 
-    def _repair_days(self, service: str, severity: str, days_down: int) -> int:
-        days = BASE_REPAIR_DAYS[severity] + days_down
-        if service == "chat" and severity != "leve":
+    def _repair_days(self, outage: Outage) -> int:
+        days = BASE_REPAIR_DAYS[outage.severity] + outage.days_down
+        if outage.service == "chat" and outage.severity != "leve":
             days += 1
         return days
